@@ -1,3 +1,4 @@
+use crate::navigation::{RequestedTab, open_tab};
 use crate::scheduler::{Phase, Snapshot, format_clock};
 use crate::windows::show_main;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -20,6 +21,7 @@ pub struct TrayState {
 
 pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let settings = MenuItem::with_id(app, "settings", "Open settings", true, None::<&str>)?;
+    let statistics = MenuItem::with_id(app, "statistics", "Open statistics", true, None::<&str>)?;
     let show_now = MenuItem::with_id(app, "show_now", "Show break now", true, None::<&str>)?;
     let pause = MenuItem::with_id(app, "pause", "Pause for 1 hour", true, None::<&str>)?;
     let skip = MenuItem::with_id(app, "skip", "Skip break", false, None::<&str>)?;
@@ -27,7 +29,15 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
-        &[&settings, &show_now, &pause, &skip, &separator, &quit],
+        &[
+            &settings,
+            &statistics,
+            &show_now,
+            &pause,
+            &skip,
+            &separator,
+            &quit,
+        ],
     )?;
 
     let mut builder = TrayIconBuilder::with_id("main")
@@ -35,7 +45,8 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .tooltip("ScreenBreak")
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "settings" => show_main(app),
+            "settings" => open_tab(app, RequestedTab::Schedule),
+            "statistics" => open_tab(app, RequestedTab::Statistics),
             "show_now" => crate::show_now_from_tray(app),
             "pause" => crate::toggle_pause_from_tray(app),
             "skip" => crate::skip_from_tray(app),

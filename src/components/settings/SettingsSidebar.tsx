@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  ChartColumn,
   Info,
   Palette,
   Timer,
@@ -7,13 +8,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { RequestedTab } from "@/lib/types";
 
-export type SettingsTab =
-  | "schedule"
-  | "card"
-  | "themes"
-  | "sound"
-  | "about";
+export type SettingsTab = RequestedTab;
 
 export const SETTINGS_TABS: {
   id: SettingsTab;
@@ -24,6 +21,7 @@ export const SETTINGS_TABS: {
   { id: "card", label: "Break card", icon: AppWindow },
   { id: "themes", label: "Appearance", icon: Palette },
   { id: "sound", label: "Sound", icon: Volume2 },
+  { id: "statistics", label: "Statistics", icon: ChartColumn },
   { id: "about", label: "About", icon: Info },
 ];
 

@@ -1,15 +1,22 @@
+#[cfg(all(test, windows))]
+#[link(name = "resource", kind = "static")]
+unsafe extern "C" {}
+
 mod custom_background;
+mod navigation;
 mod scheduler;
 mod settings;
 mod tray;
+mod usage;
 mod windows;
 
 use scheduler::{Scheduler, Snapshot};
 use settings::{Settings, load_settings, save_settings};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use tray::{setup_tray, update_tray};
+use usage::service::Service;
 use windows::{create_reminder_window, show_main, sync_reminder, update_reminder_window};
 
 fn broadcast(app: &AppHandle, snapshot: &Snapshot) {
@@ -199,7 +206,7 @@ fn start_scheduler_loop(app: AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main(app);
         }))
@@ -207,7 +214,10 @@ pub fn run() {
         .setup(|app| {
             let settings = load_settings(app.handle());
             app.manage(Mutex::new(Scheduler::new(settings.clone())));
+            let service = Arc::new(Service::start(app.path().app_local_data_dir().ok()));
+            usage::service::register(app.handle(), service);
             create_reminder_window(app.handle(), &settings)?;
+            app.manage(navigation::TabRequest::default());
             setup_tray(app.handle())?;
             start_scheduler_loop(app.handle().clone());
             Ok(())
@@ -234,8 +244,19 @@ pub fn run() {
             end_break,
             toggle_break_pause,
             toggle_pause,
-            reset_settings
+            reset_settings,
+            usage::commands::get_usage_report,
+            usage::commands::get_tracking_status,
+            usage::commands::set_tracking_enabled,
+            navigation::request_tab,
+            navigation::take_requested_tab
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app, event| {
+        if let tauri::RunEvent::Exit = event {
+            app.state::<Arc<Service>>().shutdown();
+        }
+    });
 }

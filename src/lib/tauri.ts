@@ -1,5 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { SchedulerSnapshot, Settings } from "./types";
+import type {
+  Preset,
+  RequestedTab,
+  SchedulerSnapshot,
+  Settings,
+  TabSelection,
+  TrackingStatus,
+  UsageReport,
+} from "./types";
 
 export function getState() {
   return invoke<SchedulerSnapshot>("get_state");
@@ -51,4 +59,26 @@ export function togglePause() {
 
 export function resetSettings() {
   return invoke<SchedulerSnapshot>("reset_settings");
+}
+
+export function getUsageReport(preset: Preset): Promise<UsageReport> {
+  return invoke<UsageReport>("get_usage_report", { preset });
+}
+
+export function getTrackingStatus(): Promise<TrackingStatus> {
+  return invoke<TrackingStatus>("get_tracking_status");
+}
+
+export function setTrackingEnabled(enabled: boolean): Promise<TrackingStatus> {
+  return invoke<TrackingStatus>("set_tracking_enabled", { enabled });
+}
+
+export function requestTab(tab: RequestedTab): Promise<TabSelection> {
+  return invoke<TabSelection>("request_tab", { tab });
+}
+
+export function takeRequestedTab(
+  requestId: number | null,
+): Promise<TabSelection | null> {
+  return invoke<TabSelection | null>("take_requested_tab", { requestId });
 }

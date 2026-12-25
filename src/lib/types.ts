@@ -15,6 +15,18 @@ export type CardOrientation = "horizontal" | "vertical";
 export type SoundTone = "chime" | "bell" | "soft";
 export type Phase = "idle" | "break";
 export type BreakKind = "micro" | "long";
+export type RequestedTab =
+  | "schedule"
+  | "card"
+  | "themes"
+  | "sound"
+  | "statistics"
+  | "about";
+
+export interface TabSelection {
+  requestId: number;
+  tab: RequestedTab;
+}
 
 export interface Settings {
   schema_version: number;
@@ -39,6 +51,38 @@ export interface Settings {
 export interface CustomBackground {
   path: string;
   url: string;
+}
+
+export type Preset = "today" | "days7" | "days30" | "months2" | "days90" | "months12";
+export type ErrorCode = "busy" | "storage" | "schema" | "corrupt" | "collector" | "invalidPeriod";
+export type TrackingState = "off" | "tracking" | "idle" | "error";
+
+export interface UsageError {
+  code: ErrorCode;
+  retryable: boolean;
+}
+
+export interface TrackingStatus {
+  enabled: boolean;
+  state: TrackingState;
+  pending: boolean;
+  hasHistory: boolean;
+  error: UsageError | null;
+}
+
+export interface AppRow {
+  appId: number;
+  name: string;
+  focusMs: number;
+  backgroundMs: number;
+}
+
+export interface UsageReport {
+  preset: Preset;
+  startDate: string;
+  endDate: string;
+  totalFocusMs: number;
+  apps: AppRow[];
 }
 
 export interface SchedulerSnapshot {
